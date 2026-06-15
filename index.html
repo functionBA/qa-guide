@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Springtime of Nations QA Guide</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #141b34;
+      --panel-2: #1b2445;
+      --text: #e9edf8;
+      --muted: #aeb9d9;
+      --line: #2c3866;
+      --accent: #78a6ff;
+      --accent-2: #90e0a7;
+      --warn: #ffd27a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #0b1020 0%, #101736 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 0 16px;
+      background: linear-gradient(180deg, rgba(11,16,32,0.96) 0%, rgba(11,16,32,0.82) 100%);
+      backdrop-filter: blur(8px);
+    }
+
+    .lang-btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #07122b;
+      border-color: var(--accent);
+    }
+
+    .hero, .panel {
+      background: rgba(20, 27, 52, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.2;
+    }
+
+    .hero p, .panel p, .panel li {
+      color: var(--muted);
+      margin-top: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .card strong, .mono {
+      color: #fff;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(120, 166, 255, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(120, 166, 255, 0.32);
+      font-size: 12px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .warn {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 12px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      color: #fff;
+      background: rgba(120, 166, 255, 0.1);
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .quote {
+      padding: 12px 14px;
+      border-left: 4px solid var(--accent);
+      background: rgba(120, 166, 255, 0.08);
+      border-radius: 8px;
+      color: var(--text);
+      margin: 10px 0 0;
+    }
+
+    .lang-content { display: none; }
+    body.lang-zh .lang-zh,
+    body.lang-en .lang-en {
+      display: block;
+    }
+
+    body.lang-zh .lang-btn[data-lang="zh"],
+    body.lang-en .lang-btn[data-lang="en"] {
+      background: var(--accent);
+      color: #07122b;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body class="lang-zh">
+  <div class="wrap">
+    <div class="toolbar">
+      <button class="lang-btn active" data-lang="zh" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+    </div>
+
+    <section class="hero">
+      <div class="lang-content lang-zh">
+        <h1>Springtime of Nations 事件链 QA 引导</h1>
+        <p>适用范围：<span class="mono">_refactor Events &gt; GEOGRAPHIC &gt; 1. EUROPE &gt; Springtime of Nations</span></p>
+        <p>目标：帮助 QA 用最少的跳年 / 换国成本，验证这条事件链的<strong>入口、分支、文本、隐藏辅助节点</strong>以及<strong>中英文显示</strong>。</p>
+      </div>
+      <div class="lang-content lang-en">
+        <h1>Springtime of Nations QA Guide</h1>
+        <p>Scope: <span class="mono">_refactor Events &gt; GEOGRAPHIC &gt; 1. EUROPE &gt; Springtime of Nations</span></p>
+        <p>Goal: help QA validate the chain’s <strong>entry points, branches, visible text, hidden helper nodes,</strong> and <strong>Chinese / English presentation</strong> with minimal setup cost.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="lang-content lang-zh">
+        <h2>1. 推荐测试方式</h2>
+        <div class="grid">
+          <div class="card">
+            <strong>主冒烟国家</strong>
+            <p>推荐先用 <strong>巴伐利亚 / Bavaria</strong> 启动 1832 的第一段，再<strong>切换到普鲁士 / Prussia</strong> 继续验证后续德意志分支。</p>
+          </div>
+          <div class="card">
+            <strong>法兰克福主线补测</strong>
+            <p><strong>Frankfurt National Assembly</strong> 只会出现在<strong>拥有法兰克福省，且没有其他省份</strong>的国家上；该国还必须能获得<strong>组建新国家</strong>的选项。</p>
+          </div>
+          <div class="card">
+            <strong>加入帝国分支补测</strong>
+            <p><strong>Join the Confederated German Empire</strong> 更适合在<strong>非皇帝候选的德意志邦国</strong>上补测。</p>
+          </div>
+          <div class="card">
+            <strong>隐藏节点原则</strong>
+            <p>所有 helper / logic / root 类事件应<strong>执行逻辑但不弹普通玩家事件窗</strong>。</p>
+          </div>
+        </div>
+      </div>
+      <div class="lang-content lang-en">
+        <h2>1. Recommended test approach</h2>
+        <div class="grid">
+          <div class="card">
+            <strong>Main smoke-test country</strong>
+            <p>Start with <strong>Bavaria</strong> for the 1832 opener, then <strong>tag switch to Prussia</strong> for the later German branch checks.</p>
+          </div>
+          <div class="card">
+            <strong>Frankfurt branch follow-up</strong>
+            <p><strong>Frankfurt National Assembly</strong> only fires for a country that owns <strong>Frankfurt province and no other provinces</strong>. In that setup, the country must also be given the option to <strong>form the new country</strong>.</p>
+          </div>
+          <div class="card">
+            <strong>Join-Empire follow-up</strong>
+            <p><strong>Join the Confederated German Empire</strong> is best checked from a <strong>German state that is not the emperor candidate</strong>.</p>
+          </div>
+          <div class="card">
+            <strong>Hidden-node rule</strong>
+            <p>All helper / logic / root nodes should <strong>run logic without showing a normal player-facing event popup</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="lang-content lang-zh">
+        <h2>2. 快速国家 / 年份矩阵</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>测试块</th>
+              <th>推荐国家</th>
+              <th>推荐年份</th>
+              <th>目标</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hambach Festival</td>
+              <td>巴伐利亚起手，随后切到普鲁士</td>
+              <td>1832</td>
+              <td>验证 <strong>The German May → The Hambach Festival → A Balancing Act / Censured Censors</strong></td>
+            </tr>
+            <tr>
+              <td>Hungry 40s</td>
+              <td>1845 先测英国、法国、普鲁士、汉诺威、荷兰、巴登、梅克伦堡；1846 再测任一拥有欧洲省份的国家</td>
+              <td>1845 / 1846</td>
+              <td>验证 <strong>Potato Blight</strong> 与 <strong>Crop Failure Across Europe</strong></td>
+            </tr>
+            <tr>
+              <td>Springtime 主入口</td>
+              <td>任一德意志相关国家</td>
+              <td>1848-02</td>
+              <td>验证隐藏根事件 <strong>SoN_ROOT</strong> 是否触发后续可见事件 <strong>The Springtime of Nations</strong></td>
+            </tr>
+            <tr>
+              <td>Frankfurt 议会链</td>
+              <td>仅限拥有法兰克福省且没有其他省份的国家</td>
+              <td>1848</td>
+              <td>验证 <strong>The Frankfurt National Assembly → The People's Empire → In Search of an Emperor</strong></td>
+            </tr>
+            <tr>
+              <td>Crown 分支</td>
+              <td>普鲁士或皇冠候选国</td>
+              <td>1848</td>
+              <td>验证 <strong>A Crown from the Gutter → Crown Refused / An Emperor for an Empire!</strong></td>
+            </tr>
+            <tr>
+              <td>Join Empire 分支</td>
+              <td>其他德意志邦国</td>
+              <td>1848</td>
+              <td>验证 <strong>Join the Confederated German Empire</strong> 双选项结局</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="lang-content lang-en">
+        <h2>2. Quick country / year matrix</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Test block</th>
+              <th>Recommended country</th>
+              <th>Recommended year</th>
+              <th>Goal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hambach Festival</td>
+              <td>Bavaria first, then switch to Prussia</td>
+              <td>1832</td>
+              <td>Validate <strong>The German May → The Hambach Festival → A Balancing Act / Censured Censors</strong></td>
+            </tr>
+            <tr>
+              <td>Hungry 40s</td>
+              <td>For 1845: United Kingdom, France, Prussia, Hanover, Netherlands, Baden, or Mecklenburg; for 1846: any country owning provinces in Europe</td>
+              <td>1845 / 1846</td>
+              <td>Validate <strong>Potato Blight</strong> and <strong>Crop Failure Across Europe</strong></td>
+            </tr>
+            <tr>
+              <td>Springtime entry</td>
+              <td>Any Germany-related country</td>
+              <td>1848-02</td>
+              <td>Validate that hidden root event <strong>SoN_ROOT</strong> leads into visible <strong>The Springtime of Nations</strong></td>
+            </tr>
+            <tr>
+              <td>Frankfurt assembly branch</td>
+              <td>Only a country that owns Frankfurt province and no other provinces</td>
+              <td>1848</td>
+              <td>Validate <strong>The Frankfurt National Assembly → The People's Empire → In Search of an Emperor</strong></td>
+            </tr>
+            <tr>
+              <td>Crown branch</td>
+              <td>Prussia or the crown-recipient state</td>
+              <td>1848</td>
+              <td>Validate <strong>A Crown from the Gutter → Crown Refused / An Emperor for an Empire!</strong></td>
+            </tr>
+            <tr>
+              <td>Join Empire branch</td>
+              <td>Another German state</td>
+              <td>1848</td>
+              <td>Validate both outcomes of <strong>Join the Confederated German Empire</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="lang-content lang-zh">
+        <h2>3. 推荐冒烟流程</h2>
+
+        <h3>路线 A：Hambach Festival（巴伐利亚 → 普鲁士，1832）</h3>
+        <ol>
+          <li>选择 <strong>巴伐利亚</strong>，推进到 <strong>1832-04-30</strong> 附近。这个首个事件只会在<strong>莱茵普法尔茨省拥有者</strong>身上触发，而开局该省归巴伐利亚所有。</li>
+          <li>确认出现 <strong>The German May / 德意志的五月</strong>。</li>
+          <li>选择 <strong>Allow the festival to occur. / 允许举办集会。</strong></li>
+          <li>随后<strong>立刻切换到普鲁士</strong>，因为后续普鲁士分支需要在普鲁士视角下验证。</li>
+          <li>确认出现 <strong>The Hambach Festival / 哈姆巴赫集会</strong>。</li>
+          <li>分别测试两个分支：
+            <ul>
+              <li><strong>Suggest that moderate reforms are possible.</strong> → <strong>A Balancing Act / 平衡之道</strong></li>
+              <li><strong>Stifle all discussion of reform.</strong> → <strong>Censured Censors / 受争议的审查制度</strong></li>
+            </ul>
+          </li>
+        </ol>
+        <div class="quote">
+          校验重点：标题、描述、选项文本完整；Hambach 两个选项必须进入不同后续事件；末端事件不应再错误串回主线。
+        </div>
+
+        <h3>路线 B：Hungry 40s（1845 / 1846）</h3>
+        <ol>
+          <li>对 <strong>Potato Blight Reaches Europe</strong>，请分别检查这些欧洲国家：<strong>英国、法国、普鲁士、汉诺威、荷兰、巴登、梅克伦堡</strong>。</li>
+          <li>到 <strong>1845-05-20</strong> 附近，确认上述国家才会触发 <strong>Potato Blight Reaches Europe / 马铃薯晚疫病抵达欧洲</strong>。</li>
+          <li>到 <strong>1846-03-20</strong> 附近，确认 <strong>Crop Failure Across Europe / 全欧洲的作物歉收</strong> 会在<strong>所有拥有欧洲省份</strong>的国家触发。</li>
+        </ol>
+        <div class="quote">
+          校验重点：两个事件按年份顺序出现；文本应呈现为欧洲性粮荒前置事件，不应误跳入法兰克福议会或皇冠分支。
+        </div>
+
+        <h3>路线 C：Springtime 主线（1848）</h3>
+        <ol>
+          <li>推进到 <strong>1848-02-20</strong> 左右。</li>
+          <li>隐藏事件 <strong>SoN_ROOT</strong> 不应弹窗，但应推动后续。</li>
+          <li>确认出现 <strong>The Springtime of Nations / 人民之春</strong>。</li>
+          <li>继续观察是否进入 <strong>The Frankfurt National Assembly / 法兰克福国民议会</strong>。</li>
+          <li>如当前国家视角未自然出现，切到<strong>拥有法兰克福省且没有其他省份</strong>的国家补测；该国家还必须能获得<strong>组建新国家</strong>的选项。</li>
+        </ol>
+        <div class="quote">
+          校验重点：<strong>SoN_ROOT、gutter_helper_1、gutter_helper_2、gutter_logic_1、gutter_logic_2</strong> 均应作为隐藏逻辑节点，不应显示为普通玩家事件。
+        </div>
+
+        <h3>路线 D：Frankfurt / Crown 分支（1848）</h3>
+        <ol>
+          <li>在 <strong>The Frankfurt National Assembly</strong> 中测试：
+            <ul>
+              <li><strong>An empire for the people!</strong> → 应继续推进</li>
+              <li><strong>Send the military to disperse this so-called parliament.</strong> → 应终止此分支</li>
+            </ul>
+          </li>
+          <li>确认可见后续：
+            <ul>
+              <li><strong>The People's Empire / 人民的帝国</strong></li>
+              <li><strong>In Search of an Emperor / 寻找一位皇帝</strong></li>
+            </ul>
+          </li>
+          <li>在 <strong>In Search of an Emperor</strong> 中测试：
+            <ul>
+              <li>前三个“献冠”选项 → 应进入 <strong>A Crown from the Gutter</strong></li>
+              <li><strong>We need a president, not a monarch!</strong> → 应直接进入 <strong>Join the Confederated German Empire</strong></li>
+            </ul>
+          </li>
+          <li>在 <strong>A Crown from the Gutter</strong> 中测试：
+            <ul>
+              <li><strong>Refuse the crown from the gutter.</strong> → <strong>The Crown has been Refused</strong></li>
+              <li><strong>Accept the imperial crown.</strong> → <strong>An Emperor for an Empire!</strong></li>
+            </ul>
+          </li>
+        </ol>
+        <div class="quote">
+          校验重点：接受皇冠与拒绝皇冠必须进入不同事件；拒绝后两选项中，一条应进入 <strong>Join the Confederated German Empire</strong>，另一条应止损结束。
+        </div>
+
+        <h3>路线 E：Join Empire 分支（1848）</h3>
+        <ol>
+          <li>使用<strong>非皇帝候选德意志邦国</strong>补测 <strong>Join the Confederated German Empire / 加入德意志邦联帝国</strong>。</li>
+          <li>分别选择：
+            <ul>
+              <li><strong>We are the Confederated German Empire!</strong></li>
+              <li><strong>We must retain our independence.</strong></li>
+            </ul>
+          </li>
+        </ol>
+        <div class="quote">
+          校验重点：这是一个典型“是否加入新帝国”的终局分支，需确认两边都能正确落地且文本显示无缺失。
+        </div>
+      </div>
+
+      <div class="lang-content lang-en">
+        <h2>3. Recommended smoke-test routes</h2>
+
+        <h3>Route A: Hambach Festival (Bavaria → Prussia, 1832)</h3>
+        <ol>
+            <li>Start as <strong>Bavaria</strong> and move to around <strong>1832-04-30</strong>. This first event only fires for the <strong>owner of Rhenish Palatinate province</strong>, which is Bavaria at game start.</li>
+            <li>Confirm <strong>The German May</strong> appears.</li>
+            <li>Select <strong>Allow the festival to occur.</strong></li>
+            <li>Immediately tag switch to <strong>Prussia</strong> so that the later Prussian events can be checked from the correct point of view.</li>
+            <li>Confirm <strong>The Hambach Festival</strong> appears.</li>
+            <li>
+                Test both branches:
+                <ul>
+                    <li><strong>Suggest that moderate reforms are possible.</strong> → <strong>A Balancing Act</strong></li>
+                    <li><strong>Stifle all discussion of reform.</strong> → <strong>Censured Censors</strong></li>
+                </ul>
+            </li>
+        </ol>
+        <div class="quote">
+          Key checks: titles, descriptions, and option text must display correctly; the two Hambach options must lead to different follow-up events; the two terminal events must not incorrectly reconnect to the main chain.
+        </div>
+
+        <h3>Route B: Hungry 40s (1845 / 1846)</h3>
+        <ol>
+          <li>For <strong>Potato Blight Reaches Europe</strong>, specifically check these European countries: <strong>United Kingdom, France, Prussia, Hanover, Netherlands, Baden, and Mecklenburg</strong>.</li>
+          <li>At around <strong>1845-05-20</strong>, confirm that <strong>Potato Blight Reaches Europe</strong> fires only for those countries.</li>
+          <li>At around <strong>1846-03-20</strong>, confirm that <strong>Crop Failure Across Europe</strong> fires for <strong>every country that owns provinces in Europe</strong>.</li>
+        </ol>
+        <div class="quote">
+          Key checks: the two events should appear in chronological order; they should behave as Europe-wide famine setup events and should not jump into the Frankfurt or Crown branches by mistake.
+        </div>
+
+        <h3>Route C: Springtime main entry (1848)</h3>
+        <ol>
+          <li>Advance to around <strong>1848-02-20</strong>.</li>
+          <li>The hidden event <strong>SoN_ROOT</strong> should not show a popup, but should advance the chain.</li>
+          <li>Confirm <strong>The Springtime of Nations</strong> appears.</li>
+          <li>Continue observing whether <strong>The Frankfurt National Assembly</strong> appears next.</li>
+          <li>If it does not appear naturally from the current country view, switch to a country that <strong>owns Frankfurt province and no other provinces</strong>. That country must also be given the option to <strong>form the new country</strong>.</li>
+        </ol>
+        <div class="quote">
+          Key checks: <strong>SoN_ROOT, gutter_helper_1, gutter_helper_2, gutter_logic_1, gutter_logic_2</strong> are hidden logic nodes and should not appear as normal player-facing events.
+        </div>
+
+        <h3>Route D: Frankfurt / Crown branch (1848)</h3>
+        <ol>
+          <li>In <strong>The Frankfurt National Assembly</strong>, test:
+            <ul>
+              <li><strong>An empire for the people!</strong> → should continue the branch</li>
+              <li><strong>Send the military to disperse this so-called parliament.</strong> → should stop the branch</li>
+            </ul>
+          </li>
+          <li>Confirm visible follow-ups:
+            <ul>
+              <li><strong>The People's Empire</strong></li>
+              <li><strong>In Search of an Emperor</strong></li>
+            </ul>
+          </li>
+          <li>In <strong>In Search of an Emperor</strong>, test:
+            <ul>
+              <li>The first three “offer the crown” options → should lead to <strong>A Crown from the Gutter</strong></li>
+              <li><strong>We need a president, not a monarch!</strong> → should go directly to <strong>Join the Confederated German Empire</strong></li>
+            </ul>
+          </li>
+          <li>In <strong>A Crown from the Gutter</strong>, test:
+            <ul>
+              <li><strong>Refuse the crown from the gutter.</strong> → <strong>The Crown has been Refused</strong></li>
+              <li><strong>Accept the imperial crown.</strong> → <strong>An Emperor for an Empire!</strong></li>
+            </ul>
+          </li>
+        </ol>
+        <div class="quote">
+          Key checks: accepting and refusing the crown must lead to different events; after refusal, one option should still reach <strong>Join the Confederated German Empire</strong>, while the other should terminate the line.
+        </div>
+
+        <h3>Route E: Join-Empire branch (1848)</h3>
+        <ol>
+          <li>Use a <strong>German state that is not the emperor candidate</strong> to follow up <strong>Join the Confederated German Empire</strong>.</li>
+          <li>Test both options:
+            <ul>
+              <li><strong>We are the Confederated German Empire!</strong></li>
+              <li><strong>We must retain our independence.</strong></li>
+            </ul>
+          </li>
+        </ol>
+        <div class="quote">
+          Key checks: this is a typical terminal “join or remain independent” branch, so both outcomes should land cleanly and all text should display correctly.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="lang-content lang-zh">
+        <h2>4. 关键校验文本</h2>
+        <div class="grid">
+          <div class="card">
+            <span class="tag">1832</span>
+            <strong>The German May / 德意志的五月</strong>
+            <p>选项：<strong>Allow the festival to occur. / 允许举办集会。</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1832</span>
+            <strong>The Hambach Festival / 哈姆巴赫集会</strong>
+            <p>选项 1：<strong>Suggest that moderate reforms are possible.</strong><br>选项 2：<strong>Stifle all discussion of reform.</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1845</span>
+            <strong>Potato Blight Reaches Europe / 马铃薯晚疫病抵达欧洲</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1846</span>
+            <strong>Crop Failure Across Europe / 全欧洲的作物歉收</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>The Springtime of Nations / 人民之春</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>The Frankfurt National Assembly / 法兰克福国民议会</strong>
+            <p>选项：<strong>An empire for the people!</strong><br><strong>Send the military to disperse this so-called parliament.</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>In Search of an Emperor / 寻找一位皇帝</strong>
+            <p>选项：三种献冠方案 + <strong>We need a president, not a monarch!</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>A Crown from the Gutter / 来自阴沟的皇冠</strong>
+            <p>选项：<strong>Refuse the crown from the gutter.</strong><br><strong>Accept the imperial crown.</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>The Crown has been Refused / 皇冠已被拒绝</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>An Emperor for an Empire! / 一位皇帝，为一个帝国！</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>Join the Confederated German Empire / 加入德意志邦联帝国</strong>
+          </div>
+          <div class="card">
+            <span class="tag">Repeatable</span>
+            <strong>Stronghold 系列</strong>
+            <p><strong>Radical Liberal / Liberal / Conservative / Reactionary Stronghold</strong><br>需检查 <strong>{*province.name}</strong> 占位符是否被正确替换。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lang-content lang-en">
+        <h2>4. Key text checkpoints</h2>
+        <div class="grid">
+          <div class="card">
+            <span class="tag">1832</span>
+            <strong>The German May</strong>
+            <p>Option: <strong>Allow the festival to occur.</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1832</span>
+            <strong>The Hambach Festival</strong>
+            <p>Option 1: <strong>Suggest that moderate reforms are possible.</strong><br>Option 2: <strong>Stifle all discussion of reform.</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1845</span>
+            <strong>Potato Blight Reaches Europe</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1846</span>
+            <strong>Crop Failure Across Europe</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>The Springtime of Nations</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>The Frankfurt National Assembly</strong>
+            <p>Options: <strong>An empire for the people!</strong><br><strong>Send the military to disperse this so-called parliament.</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>In Search of an Emperor</strong>
+            <p>Options: three crown-offer variants + <strong>We need a president, not a monarch!</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>A Crown from the Gutter</strong>
+            <p>Options: <strong>Refuse the crown from the gutter.</strong><br><strong>Accept the imperial crown.</strong></p>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>The Crown has been Refused</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>An Emperor for an Empire!</strong>
+          </div>
+          <div class="card">
+            <span class="tag">1848</span>
+            <strong>Join the Confederated German Empire</strong>
+          </div>
+          <div class="card">
+            <span class="tag">Repeatable</span>
+            <strong>Stronghold events</strong>
+            <p><strong>Radical Liberal / Liberal / Conservative / Reactionary Stronghold</strong><br>Check that the <strong>{*province.name}</strong> placeholder is replaced correctly at runtime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="lang-content lang-zh">
+        <h2>5. 隐藏事件清单（不应正常弹窗）</h2>
+        <p><span class="tag">Hidden</span> SoN_ROOT <span class="tag">Hidden</span> SoN_policy_check <span class="tag">Hidden</span> SoN_rebel_country_setup <span class="tag">Hidden</span> gutter_helper_1 <span class="tag">Hidden</span> gutter_helper_2 <span class="tag">Hidden</span> gutter_logic_1 <span class="tag">Hidden</span> gutter_logic_2</p>
+        <p class="warn">若 QA 看到这些节点以普通玩家事件形式弹出，应视为异常。</p>
+      </div>
+      <div class="lang-content lang-en">
+        <h2>5. Hidden-event list (should not appear as normal popups)</h2>
+        <p><span class="tag">Hidden</span> SoN_ROOT <span class="tag">Hidden</span> SoN_policy_check <span class="tag">Hidden</span> SoN_rebel_country_setup <span class="tag">Hidden</span> gutter_helper_1 <span class="tag">Hidden</span> gutter_helper_2 <span class="tag">Hidden</span> gutter_logic_1 <span class="tag">Hidden</span> gutter_logic_2</p>
+        <p class="warn">If QA sees these nodes as normal player-facing event popups, treat that as a defect.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.body.classList.remove('lang-zh', 'lang-en');
+      document.body.classList.add(lang === 'en' ? 'lang-en' : 'lang-zh');
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    }
+  </script>
+</body>
+</html>
